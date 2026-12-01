@@ -1,37 +1,37 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
-include(FetchContent)
+include(vitrio_add_dependency)
 
 # liburing is written in C, which the project does not otherwise compile.
 # CMake enables a language only outside a function, so it is enabled here,
 # where the module is included.
 enable_language(C)
 
-# Fetches liburing at COMMIT, that of a release, and builds it with the
-# project, static, as liburing::liburing.
+# Builds the liburing in SOURCE_DIR with the project, static, as
+# liburing::liburing.
 #
-#   vitrio_fetch_liburing(COMMIT <sha>)
+#   vitrio_add_liburing(SOURCE_DIR <dir>)
 #
 # liburing has no CMake build: a configure script of its own writes the
 # headers that say what the C library and the kernel's headers offer, and
 # make compiles it. The script is run here, into the build tree, which needs
 # a POSIX shell and make, and the library is built as its Makefile builds it,
-# against the C library. The script is run again only when a new archive
+# against the C library. The script is run again only when a new checkout
 # brings a new one.
-function(vitrio_fetch_liburing)
-	cmake_parse_arguments(PARSE_ARGV 0 arg "" "COMMIT" "")
+function(vitrio_add_liburing)
+	cmake_parse_arguments(PARSE_ARGV 0 arg "" "SOURCE_DIR" "")
 
-	FetchContent_Declare(
+	vitrio_add_dependency(
 		liburing
-		URL "https://github.com/axboe/liburing/archive/${arg_COMMIT}.tar.gz"
+		SOURCE_DIR "${arg_SOURCE_DIR}"
+		CHECK configure
 	)
-	FetchContent_MakeAvailable(liburing)
 
 	set(source ${liburing_SOURCE_DIR})
 	set(build ${liburing_BINARY_DIR})
 
-	# Given the sources of a directory instead of an archive, FetchContent
-	# leaves the build directory to be made.
+	# Given the sources of a directory, FetchContent leaves the build
+	# directory to be made.
 	file(MAKE_DIRECTORY ${build})
 
 	if(${source}/configure IS_NEWER_THAN ${build}/config-host.h)
@@ -49,7 +49,8 @@ function(vitrio_fetch_liburing)
 		if(NOT status EQUAL 0)
 			message(
 				FATAL_ERROR
-				"The configure script of liburing failed (${status}):\n${output}"
+				"The configure script of liburing failed (${status}):\n"
+				"${output}"
 			)
 		endif()
 	endif()
@@ -66,7 +67,7 @@ function(vitrio_fetch_liburing)
 
 	set_target_properties(uring PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-	# The headers configure writes sit beside those of the archive.
+	# The headers configure writes sit beside those of the sources.
 	target_include_directories(
 		uring
 		SYSTEM PUBLIC

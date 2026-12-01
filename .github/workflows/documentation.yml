@@ -41,8 +41,10 @@ jobs:
     env:
       CXX: g++
     steps:
-      - name: Check out the repository
+      - name: Check out the repository, with the sources of the dependencies
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: true
 
       - name: Install Doxygen, and Graphviz for its diagrams
         run: sudo apt-get update && sudo apt-get install --yes doxygen graphviz
@@ -58,7 +60,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install --group docs
 
-      # The project is configured as a whole, and that fetches what the
+      # The project is configured as a whole, and that builds what the
       # library is built with. The Python reference imports the package, so
       # the library and the extension are compiled for it.
       - name: Configure

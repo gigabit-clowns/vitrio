@@ -1,19 +1,19 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
-include(FetchContent)
+include(vitrio_add_dependency)
 
-# Fetches c-blosc at COMMIT, that of a release, and builds it with the project,
-# static, as blosc::blosc, over the zstd and zlib of the targets ZSTD and ZLIB.
+# Builds the c-blosc in SOURCE_DIR with the project, static, as blosc::blosc,
+# over the zstd and zlib of the targets ZSTD and ZLIB.
 #
-#   vitrio_fetch_blosc(ZSTD <target> ZLIB <target> COMMIT <sha>)
+#   vitrio_add_blosc(SOURCE_DIR <dir> ZSTD <target> ZLIB <target>)
 #
 # c-blosc carries copies of zstd and zlib, which would define their functions
 # a second time beside the libraries the project links, so it is given those
 # instead: its search for each stops at the variables set here, and it links
 # what they name. Its copy of lz4 stays, as nothing else has lz4. Snappy, its
 # programs, tests, fuzzers and benchmarks are left out.
-function(vitrio_fetch_blosc)
-	cmake_parse_arguments(PARSE_ARGV 0 arg "" "COMMIT;ZSTD;ZLIB" "")
+function(vitrio_add_blosc)
+	cmake_parse_arguments(PARSE_ARGV 0 arg "" "SOURCE_DIR;ZSTD;ZLIB" "")
 
 	foreach(name ZSTD ZLIB)
 		get_target_property(aliased ${arg_${name}} ALIASED_TARGET)
@@ -57,11 +57,11 @@ function(vitrio_fetch_blosc)
 		CACHE STRING "The zlib c-blosc links" FORCE
 	)
 
-	FetchContent_Declare(
+	vitrio_add_dependency(
 		blosc
-		URL "https://github.com/Blosc/c-blosc/archive/${arg_COMMIT}.tar.gz"
+		SOURCE_DIR "${arg_SOURCE_DIR}"
+		CHECK CMakeLists.txt
 	)
-	FetchContent_MakeAvailable(blosc)
 
 	add_library(vitrio-blosc INTERFACE)
 	target_link_libraries(

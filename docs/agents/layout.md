@@ -53,9 +53,10 @@ Where everything lives in the repository, and how sources are listed and tested.
 | `docs/doxygen/` | The reference of the C++ headers, with Doxygen, and `mainpage.md`, its first page, which links the guides and shows the examples of `examples/cpp/` |
 | `docs/sphinx/` | The reference of the Python package, with Sphinx, from its docstrings. It holds the `.rst` pages, `conf.py`, and a `.md` page for each guide that only includes it |
 | `docs/logo/` | The logo kit: the mark, the wordmark, the lockups, the favicons, the banners of the README and their PNG renders, with `source/generate.py`, which writes them all again. Its README says which file is for what. The site, Doxygen and Sphinx take their logos from here |
-| `cmake/modules/` | CMake modules of the project, among them a `vitrio_fetch_<dep>.cmake` for each dependency, which fetches it and builds it with the project |
+| `cmake/modules/` | CMake modules of the project, among them a `vitrio_add_<dep>.cmake` for each dependency, which builds it with the project from its sources in `third_party/` |
 | `cmake/config/` | The template of the installed CMake package config |
 | `cmake/scripts/` | CMake scripts the build runs |
+| `third_party/` | The sources of the dependencies, a git submodule each, at the commit of a release. Boost is a submodule per library in `third_party/boost/libs/`, under the root file of its superproject. Nothing here is edited; see [dependencies](dependencies.md) |
 | `pyproject.toml` | How pip builds the Python package, and the versions of what its builds and tests install |
 
 ## Source lists

@@ -18,7 +18,8 @@ with CMake 3.18. The jobs that are not under a sanitizer build the Python
 package too and run its suite, one of them with the oldest Python the
 package supports.
 
-Those jobs fetch the dependencies, except the one with CMake 3.18. That one
+Those jobs check out the submodules of `third_party/` and build the
+dependencies from them, except the one with CMake 3.18. That one
 finds them all installed from the packages of Ubuntu, as a distribution
 builds vitrio, and so runs on the release of Ubuntu named in the workflow
 rather than on `ubuntu-latest`: Highway has to be 1.2.0 or newer, which

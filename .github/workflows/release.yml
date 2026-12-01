@@ -14,7 +14,9 @@ on:
     paths:
       - pyproject.toml
       - CMakeLists.txt
-      - cmake/modules/vitrio_fetch_*.cmake
+      - cmake/modules/vitrio_add_*.cmake
+      - .gitmodules
+      - third_party/**
       - .github/workflows/release.yml
 
   pull_request:
@@ -23,7 +25,9 @@ on:
     paths:
       - pyproject.toml
       - CMakeLists.txt
-      - cmake/modules/vitrio_fetch_*.cmake
+      - cmake/modules/vitrio_add_*.cmake
+      - .gitmodules
+      - third_party/**
       - .github/workflows/release.yml
 
   workflow_dispatch:
@@ -40,8 +44,10 @@ jobs:
     name: Source distribution
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the repository
+      - name: Check out the repository, with the sources of the dependencies
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: true
 
       - name: Set up Python
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0

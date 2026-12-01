@@ -1,11 +1,10 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
-include(FetchContent)
+include(vitrio_add_dependency)
 
-# Fetches libtiff at COMMIT, that of a release, and builds it with the
-# project, static, as TIFF::TIFF.
+# Builds the libtiff in SOURCE_DIR with the project, static, as TIFF::TIFF.
 #
-#   vitrio_fetch_tiff(COMMIT <sha>)
+#   vitrio_add_tiff(SOURCE_DIR <dir>)
 #
 # Only what reads and writes TIFF and EER files is built: its tools, tests,
 # documentation and every codec but zlib are left out, so that nothing else
@@ -14,8 +13,8 @@ include(FetchContent)
 #
 # libtiff states the policies of CMake 3.10, before options took the value
 # of a variable of the same name, so that is asked for here.
-function(vitrio_fetch_tiff)
-	cmake_parse_arguments(PARSE_ARGV 0 arg "" "COMMIT" "")
+function(vitrio_add_tiff)
+	cmake_parse_arguments(PARSE_ARGV 0 arg "" "SOURCE_DIR" "")
 
 	set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
 	set(BUILD_SHARED_LIBS OFF)
@@ -34,12 +33,11 @@ function(vitrio_fetch_tiff)
 	set(webp OFF)
 	set(zstd OFF)
 
-	set(archives "https://gitlab.com/libtiff/libtiff/-/archive")
-	FetchContent_Declare(
+	vitrio_add_dependency(
 		TIFF
-		URL "${archives}/${arg_COMMIT}/libtiff-${arg_COMMIT}.tar.gz"
+		SOURCE_DIR "${arg_SOURCE_DIR}"
+		CHECK CMakeLists.txt
 	)
-	FetchContent_MakeAvailable(TIFF)
 
 	add_library(TIFF::TIFF ALIAS tiff)
 endfunction()

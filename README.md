@@ -294,9 +294,12 @@ holds for them too.
 ## Building from source
 
 You need a C++14 compiler and CMake 3.24 or newer. The libraries vitrio
-depends on are downloaded and built with it.
+depends on are built with it, from their sources, which are git submodules:
 
 ```
+git clone https://github.com/gigabit-clowns/vitrio.git
+cd vitrio
+git submodule update --init --depth 1
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build
@@ -307,8 +310,7 @@ Add `-DVITRIO_BUILD_PYTHON=ON` to build the Python package too, or run
 `pip install .` to build and install it in one go.
 [docs/guides/building.md](https://github.com/gigabit-clowns/vitrio/blob/main/docs/guides/building.md)
 lists the dependencies and the build options. It also explains how to use
-the libraries installed on your system and how to build without network
-access.
+the libraries installed on your system instead.
 
 ## Citing vitrio
 

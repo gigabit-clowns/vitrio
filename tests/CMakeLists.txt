@@ -4,14 +4,14 @@
 # dependencies exist only while the tests are built.
 cmake_dependent_option(
 	VITRIO_USE_SYSTEM_CATCH2
-	"Find an installed Catch2 rather than fetching it"
+	"Find an installed Catch2 rather than building it"
 	OFF
 	"NOT VITRIO_USE_SYSTEM_DEPENDENCIES"
 	ON
 )
 cmake_dependent_option(
 	VITRIO_USE_SYSTEM_TROMPELOEIL
-	"Find an installed trompeloeil rather than fetching it"
+	"Find an installed trompeloeil rather than building it"
 	OFF
 	"NOT VITRIO_USE_SYSTEM_DEPENDENCIES"
 	ON
@@ -20,19 +20,17 @@ cmake_dependent_option(
 if(VITRIO_USE_SYSTEM_CATCH2)
 	find_package(Catch2 3 REQUIRED CONFIG)
 else()
-	include(vitrio_fetch_catch2)
-	vitrio_fetch_catch2(
-		COMMIT 08092139210881f01a34e60c5f2fd6afa0ea4024
-	) # v3.16.1
+	include(vitrio_add_catch2)
+	vitrio_add_catch2(SOURCE_DIR ${PROJECT_SOURCE_DIR}/third_party/catch2)
 endif()
 
 if(VITRIO_USE_SYSTEM_TROMPELOEIL)
 	find_package(trompeloeil REQUIRED CONFIG)
 else()
-	include(vitrio_fetch_trompeloeil)
-	vitrio_fetch_trompeloeil(
-		COMMIT eaeb89c1ce9d354b0ba7eb921fd5712cdbd78adf
-	) # v49
+	include(vitrio_add_trompeloeil)
+	vitrio_add_trompeloeil(
+		SOURCE_DIR ${PROJECT_SOURCE_DIR}/third_party/trompeloeil
+	)
 endif()
 
 include(Catch)

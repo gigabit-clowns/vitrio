@@ -13,6 +13,9 @@ a dependency or a workflow, update it in the same commit that causes it.
 
 ## Build and test
 
+Once the submodules that hold the sources of the dependencies are checked
+out (`git submodule update --init --depth 1`):
+
 ```
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
@@ -44,7 +47,7 @@ Add `-DVITRIO_BUILD_PYTHON=ON` for the Python package, and run its suite with
 |---|---|
 | [layout.md](docs/agents/layout.md) | Looking for where something lives, or adding a directory or a source |
 | [building.md](docs/agents/building.md) | Building anything beyond the commands above: presets, the Python package, wheels, examples, benchmarks, the documentation |
-| [dependencies.md](docs/agents/dependencies.md) | Adding, bumping, finding or fetching a dependency |
+| [dependencies.md](docs/agents/dependencies.md) | Adding, bumping or finding a dependency, or touching `third_party/` or `cmake/modules/vitrio_add_*` |
 | [cpp-conventions.md](docs/agents/cpp-conventions.md) | Writing or reviewing any C++ of the library |
 | [transfers.md](docs/agents/transfers.md) | Touching readers, writers, flushes, the scratch, executors or `file_transfer_pool` |
 | [formats.md](docs/agents/formats.md) | Touching `src/formats/`, providers, selectors, detector events, ZARR or gzip |

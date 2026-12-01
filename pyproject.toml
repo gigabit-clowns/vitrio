@@ -162,14 +162,48 @@ wheel.exclude = [
     "vitrio/libvitrio.*.*.*.dylib",
 ]
 
+# The sources of the dependencies are taken as git tracks them, whatever the
+# ignore files of vitrio and of each dependency say: those name files the
+# dependencies track, such as zconf.h of zlib and build/cmake of zstd. An
+# include wins over an exclude, so the tests, documentation and examples of
+# the dependencies are negated in it, and so left to the exclude below, as
+# are the files by which git finds the repository of each submodule. Highway
+# builds what is in hwy/tests whether its tests are built or not.
+sdist.include = [
+    "third_party/**",
+    "!third_party/**/.git",
+    "!third_party/**/test/**",
+    "!third_party/**/tests/**",
+    "!third_party/**/doc/**",
+    "!third_party/**/docs/**",
+    "!third_party/**/g3doc/**",
+    "!third_party/**/example/**",
+    "!third_party/**/examples/**",
+    "!third_party/**/bench/**",
+    "!third_party/**/benchmarks/**",
+    "third_party/highway/hwy/tests/**",
+]
+
+# Leaves out the repository's own settings, and the tests, documentation and
+# examples of the dependencies.
 sdist.exclude = [
     ".github/**",
     ".vscode/**",
     "renovate.json",
+    "third_party/**/test/**",
+    "third_party/**/tests/**",
+    "third_party/**/doc/**",
+    "third_party/**/docs/**",
+    "third_party/**/g3doc/**",
+    "third_party/**/example/**",
+    "third_party/**/examples/**",
+    "third_party/**/bench/**",
+    "third_party/**/benchmarks/**",
 ]
 
-# The dependencies are fetched and built with the package, as in any build
-# that does not turn VITRIO_USE_SYSTEM_DEPENDENCIES on, so a compiler is all it
+# The dependencies are built with the package from their sources in
+# third_party/, which the source distribution carries, as in any build that
+# does not turn VITRIO_USE_SYSTEM_DEPENDENCIES on, so a compiler is all it
 # takes. They are static, and end up inside the library of vitrio.
 [tool.scikit-build.cmake.define]
 VITRIO_BUILD_PYTHON = "ON"
