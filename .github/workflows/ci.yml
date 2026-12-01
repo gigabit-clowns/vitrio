@@ -263,12 +263,13 @@ jobs:
   # not wait for it. Both are built against the packages of Ubuntu 26.04, the
   # first to carry Highway 1.2.0.
   abi-report:
-    name: ABI report
+    name: ${{ matrix.name }}
     timeout-minutes: 60
     strategy:
       matrix:
         include:
-          - os: ubuntu-26.04
+          - name: ABI report
+            os: ubuntu-26.04
     runs-on: ${{ matrix.os }}
     env:
       CC: gcc
