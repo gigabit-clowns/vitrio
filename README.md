@@ -8,7 +8,7 @@
 # vitrio
 
 [![PyPI](https://img.shields.io/pypi/v/vitrio)](https://pypi.org/project/vitrio/)
-[![Build and test](https://github.com/gigabit-clowns/vitrio/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/gigabit-clowns/vitrio/actions/workflows/build-and-test.yml)
+[![CI](https://github.com/gigabit-clowns/vitrio/actions/workflows/ci.yml/badge.svg)](https://github.com/gigabit-clowns/vitrio/actions/workflows/ci.yml)
 [![Documentation](https://img.shields.io/badge/docs-gigabit--clowns.github.io%2Fvitrio-0b5cad)](https://gigabit-clowns.github.io/vitrio/)
 
 vitrio is an image I/O library for Cryo-Electron Microscopy (cryo-EM and

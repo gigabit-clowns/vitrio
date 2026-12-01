@@ -210,6 +210,29 @@ VITRIO_BUILD_PYTHON = "ON"
 VITRIO_PYTHON_STABLE_ABI = "ON"
 BUILD_TESTING = "OFF"
 
+# The wheels CI builds, one per CPython before 3.12 and one abi3 wheel for
+# 3.12 and every later CPython, which cibuildwheel finds compatible with each
+# later interpreter, tests there and builds nothing more. Only the 64-bit
+# architectures, and no musllinux. Each is tested by the Python suite.
+[tool.cibuildwheel]
+build = ["cp310-*", "cp311-*", "cp312-*", "cp313-*", "cp314-*"]
+skip = ["*-musllinux_*"]
+archs = ["auto64"]
+test-groups = ["test"]
+test-command = "pytest {project}/tests/python"
+
+# The oldest version of macOS the wheel is for. CMake builds the dependencies
+# for it too, as they are built with the package.
+[tool.cibuildwheel.macos]
+environment = { MACOSX_DEPLOYMENT_TARGET = "11.0" }
+
+# delvewheel adds the runtime of the compiler, which Windows does not have
+# until something installs it. It is told to leave the library of vitrio
+# where it is in the wheel, and it still follows what that needs.
+[tool.cibuildwheel.windows]
+before-build = "pip install --group repair-windows"
+repair-wheel-command = "delvewheel repair --ignore-existing -w {dest_dir} {wheel}"
+
 [[tool.dynamic-metadata]]
 provider = "scikit_build_core.metadata.regex"
 field = "version"
