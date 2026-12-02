@@ -14,8 +14,9 @@ execute_process(
 if(VITRIO_SPHINX_RESULT)
 	message(
 		FATAL_ERROR
-		"VITRIO_BUILD_DOCS with VITRIO_BUILD_PYTHON needs Sphinx, Furo, MyST and numpy "
-		"in the interpreter ${Python_EXECUTABLE}: pip install --group docs"
+		"VITRIO_BUILD_DOCS with VITRIO_BUILD_PYTHON needs Sphinx, Furo, MyST "
+		"and numpy in the interpreter ${Python_EXECUTABLE}: "
+		"pip install --group docs"
 	)
 endif()
 

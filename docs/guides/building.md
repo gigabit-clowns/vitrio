@@ -5,6 +5,17 @@
 You need a C++14 compiler and CMake 3.24 or newer. On Linux you also need a
 C compiler and make.
 
+The sources of the libraries that vitrio depends on are git submodules, so
+check them out after cloning:
+
+```
+git clone https://github.com/gigabit-clowns/vitrio.git
+cd vitrio
+git submodule update --init --depth 1
+```
+
+Then:
+
 ```
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
@@ -25,8 +36,10 @@ enough to import it.
 
 ## Dependencies
 
-By default CMake downloads the libraries that vitrio depends on and builds
-them into the vitrio library, so nothing has to be installed first.
+By default CMake builds the libraries that vitrio depends on from their
+sources in `third_party/` into the vitrio library, so nothing has to be
+installed first, and nothing is downloaded while vitrio is configured or
+built.
 
 | Library | Needed for | Left out with |
 |---|---|---|
@@ -58,16 +71,16 @@ option on, such as `-DVITRIO_USE_SYSTEM_TIFF=ON`. The options are
 `VITRIO_USE_SYSTEM_HIGHWAY`, `VITRIO_USE_SYSTEM_CATCH2` and
 `VITRIO_USE_SYSTEM_TROMPELOEIL`.
 
-### Building without network access
+### Building a library from other sources
 
-Give CMake the source directory of each library that it would download, such
-as `-DFETCHCONTENT_SOURCE_DIR_BOOST=<dir>`.
+Give CMake the source directory of a library to build it from there rather
+than from `third_party/`, such as `-DFETCHCONTENT_SOURCE_DIR_TIFF=<dir>`.
 
 ## Options
 
 | Option | Effect |
 |---|---|
-| `-DVITRIO_USE_SYSTEM_DEPENDENCIES=ON` | Use the installed libraries instead of downloading and building them |
+| `-DVITRIO_USE_SYSTEM_DEPENDENCIES=ON` | Use the installed libraries instead of building them from `third_party/` |
 | `-DVITRIO_BUILD_TESTING=OFF` | Skip the tests, and Catch2 and trompeloeil with them |
 | `-DVITRIO_ENABLE_TIFF=OFF` | Leave TIFF and EER out, and libtiff with them |
 | `-DVITRIO_ENABLE_ZARR=OFF` | Leave ZARR out, and nlohmann/json, c-blosc and zstd with it |

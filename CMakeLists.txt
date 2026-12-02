@@ -7,12 +7,6 @@ if(POLICY CMP0141)
 	cmake_policy(SET CMP0141 NEW)
 endif()
 
-# What a fetched archive holds takes the time it is extracted at, so that a
-# new archive always rebuilds what came from it.
-if(POLICY CMP0135)
-	cmake_policy(SET CMP0135 NEW)
-endif()
-
 file(READ ${CMAKE_CURRENT_SOURCE_DIR}/VERSION PROJECT_VERSION)
 string(STRIP "${PROJECT_VERSION}" PROJECT_VERSION)
 
@@ -35,7 +29,7 @@ include(vitrio_enable_warnings)
 
 option(VITRIO_INSTALL "Generate vitrio's install rules" ON)
 option(
-	VITRIO_ENABLE_TIFF 
+	VITRIO_ENABLE_TIFF
 	"Read and write TIFF and EER files, which needs libtiff"
 	ON
 )
@@ -72,7 +66,8 @@ set_property(CACHE VITRIO_SIMD_DISPATCH PROPERTY STRINGS DYNAMIC STATIC)
 if(NOT VITRIO_SIMD_DISPATCH MATCHES "^(DYNAMIC|STATIC)$")
 	message(
 		FATAL_ERROR
-		"VITRIO_SIMD_DISPATCH is ${VITRIO_SIMD_DISPATCH}; it is DYNAMIC or STATIC"
+		"VITRIO_SIMD_DISPATCH is ${VITRIO_SIMD_DISPATCH}; "
+		"it is DYNAMIC or STATIC"
 	)
 endif()
 include(vitrio_simd_targets)
@@ -84,7 +79,7 @@ the compiler flags allow, by Highway's names without HWY_, such as AVX2;AVX3. \
 Read only with VITRIO_SIMD_DISPATCH=DYNAMIC"
 )
 # Checked here, so that a name outside the table stops the configure before
-# anything is fetched.
+# any dependency is configured.
 vitrio_simd_disabled_targets(
 	VITRIO_SIMD_DISABLED_TARGETS
 	${VITRIO_SIMD_TARGETS}
@@ -137,69 +132,68 @@ compiler supports"
 # others on, on every configure.
 option(
 	VITRIO_USE_SYSTEM_DEPENDENCIES
-	"Find every dependency installed, rather than fetching it and building it \
-with vitrio"
+	"Find every dependency installed, rather than building it with vitrio"
 	OFF
 )
 cmake_dependent_option(
 	VITRIO_USE_SYSTEM_BOOST
-	"Find an installed Boost rather than fetching it"
+	"Find an installed Boost rather than building it"
 	OFF
 	"NOT VITRIO_USE_SYSTEM_DEPENDENCIES"
 	ON
 )
 cmake_dependent_option(
 	VITRIO_USE_SYSTEM_SPDLOG
-	"Find an installed spdlog rather than fetching it"
+	"Find an installed spdlog rather than building it"
 	OFF
 	"NOT VITRIO_USE_SYSTEM_DEPENDENCIES"
 	ON
 )
 cmake_dependent_option(
 	VITRIO_USE_SYSTEM_ZLIB
-	"Find an installed zlib rather than fetching it"
+	"Find an installed zlib rather than building it"
 	OFF
 	"NOT VITRIO_USE_SYSTEM_DEPENDENCIES"
 	ON
 )
 cmake_dependent_option(
 	VITRIO_USE_SYSTEM_TIFF
-	"Find an installed libtiff rather than fetching it"
+	"Find an installed libtiff rather than building it"
 	OFF
 	"NOT VITRIO_USE_SYSTEM_DEPENDENCIES"
 	ON
 )
 cmake_dependent_option(
 	VITRIO_USE_SYSTEM_LIBURING
-	"Find an installed liburing rather than fetching it"
+	"Find an installed liburing rather than building it"
 	OFF
 	"NOT VITRIO_USE_SYSTEM_DEPENDENCIES"
 	ON
 )
 cmake_dependent_option(
 	VITRIO_USE_SYSTEM_NLOHMANN_JSON
-	"Find an installed nlohmann/json rather than fetching it"
+	"Find an installed nlohmann/json rather than building it"
 	OFF
 	"NOT VITRIO_USE_SYSTEM_DEPENDENCIES"
 	ON
 )
 cmake_dependent_option(
 	VITRIO_USE_SYSTEM_ZSTD
-	"Find an installed zstd rather than fetching it"
+	"Find an installed zstd rather than building it"
 	OFF
 	"NOT VITRIO_USE_SYSTEM_DEPENDENCIES"
 	ON
 )
 cmake_dependent_option(
 	VITRIO_USE_SYSTEM_BLOSC
-	"Find an installed c-blosc rather than fetching it"
+	"Find an installed c-blosc rather than building it"
 	OFF
 	"NOT VITRIO_USE_SYSTEM_DEPENDENCIES"
 	ON
 )
 cmake_dependent_option(
 	VITRIO_USE_SYSTEM_HIGHWAY
-	"Find an installed Google Highway rather than fetching it"
+	"Find an installed Google Highway rather than building it"
 	OFF
 	"NOT VITRIO_USE_SYSTEM_DEPENDENCIES"
 	ON
@@ -223,20 +217,18 @@ find_package(Threads REQUIRED)
 if(VITRIO_USE_SYSTEM_BOOST)
 	find_package(Boost 1.70 REQUIRED CONFIG COMPONENTS filesystem)
 else()
-	include(vitrio_fetch_boost)
-	vitrio_fetch_boost(
-		TAG boost-1.92.0
-		SHA256 9bed76128d4e46755dbe818487788c6fceb6f72b378f4daa49b7e1e600d9088d
+	include(vitrio_add_boost)
+	vitrio_add_boost(
+		SOURCE_DIR ${PROJECT_SOURCE_DIR}/third_party/boost
+		LIBRARIES container_hash filesystem interprocess optional
 	)
 endif()
 
 if(VITRIO_USE_SYSTEM_SPDLOG)
 	find_package(spdlog 1.4 REQUIRED CONFIG)
 else()
-	include(vitrio_fetch_spdlog)
-	vitrio_fetch_spdlog(
-		COMMIT 79524ddd08a4ec981b7fea76afd08ee05f83755d
-	) # v1.17.0
+	include(vitrio_add_spdlog)
+	vitrio_add_spdlog(SOURCE_DIR ${PROJECT_SOURCE_DIR}/third_party/spdlog)
 endif()
 
 # zlib is libtiff's, decodes the gzip and zlib chunks of ZARR arrays and
@@ -251,10 +243,8 @@ endif()
 if(VITRIO_NEEDS_ZLIB AND VITRIO_USE_SYSTEM_ZLIB)
 	find_package(ZLIB REQUIRED)
 elseif(VITRIO_NEEDS_ZLIB)
-	include(vitrio_fetch_zlib)
-	vitrio_fetch_zlib(
-		COMMIT da607da739fa6047df13e66a2af6b8bec7c2a498
-	) # v1.3.2
+	include(vitrio_add_zlib)
+	vitrio_add_zlib(SOURCE_DIR ${PROJECT_SOURCE_DIR}/third_party/zlib)
 endif()
 
 # The handlers a file is opened with, which keep its errors apart from those
@@ -262,10 +252,8 @@ endif()
 if(VITRIO_ENABLE_TIFF AND VITRIO_USE_SYSTEM_TIFF)
 	find_package(TIFF 4.5 REQUIRED)
 elseif(VITRIO_ENABLE_TIFF)
-	include(vitrio_fetch_tiff)
-	vitrio_fetch_tiff(
-		COMMIT d01a94be176f5f6a87f7ee1c0b32e65416aa2b4d
-	) # v4.7.2
+	include(vitrio_add_tiff)
+	vitrio_add_tiff(SOURCE_DIR ${PROJECT_SOURCE_DIR}/third_party/tiff)
 endif()
 
 # Only the ZARR format needs nlohmann/json, zstd and c-blosc. contains(),
@@ -273,10 +261,10 @@ endif()
 if(VITRIO_ENABLE_ZARR AND VITRIO_USE_SYSTEM_NLOHMANN_JSON)
 	find_package(nlohmann_json 3.6 REQUIRED CONFIG)
 elseif(VITRIO_ENABLE_ZARR)
-	include(vitrio_fetch_nlohmann_json)
-	vitrio_fetch_nlohmann_json(
-		COMMIT 55f93686c01528224f448c19128836e7df245f72
-	) # v3.12.0
+	include(vitrio_add_nlohmann_json)
+	vitrio_add_nlohmann_json(
+		SOURCE_DIR ${PROJECT_SOURCE_DIR}/third_party/nlohmann_json
+	)
 endif()
 
 # zstd is found through pkg-config, since the targets its CMake package names
@@ -287,10 +275,8 @@ if(VITRIO_ENABLE_ZARR AND VITRIO_USE_SYSTEM_ZSTD)
 	pkg_check_modules(zstd REQUIRED IMPORTED_TARGET libzstd>=1.4)
 	add_library(zstd::zstd ALIAS PkgConfig::zstd)
 elseif(VITRIO_ENABLE_ZARR)
-	include(vitrio_fetch_zstd)
-	vitrio_fetch_zstd(
-		COMMIT f8745da6ff1ad1e7bab384bd1f9d742439278e99
-	) # v1.5.7
+	include(vitrio_add_zstd)
+	vitrio_add_zstd(SOURCE_DIR ${PROJECT_SOURCE_DIR}/third_party/zstd)
 endif()
 
 # c-blosc installs a file for pkg-config rather than a CMake package. Built
@@ -300,12 +286,12 @@ if(VITRIO_ENABLE_ZARR AND VITRIO_USE_SYSTEM_BLOSC)
 	pkg_check_modules(blosc REQUIRED IMPORTED_TARGET blosc>=1.14)
 	add_library(blosc::blosc ALIAS PkgConfig::blosc)
 elseif(VITRIO_ENABLE_ZARR)
-	include(vitrio_fetch_blosc)
-	vitrio_fetch_blosc(
+	include(vitrio_add_blosc)
+	vitrio_add_blosc(
+		SOURCE_DIR ${PROJECT_SOURCE_DIR}/third_party/blosc
 		ZSTD zstd::zstd
 		ZLIB ZLIB::ZLIB
-		COMMIT 616f4b7343a8479f7e71dd3d7025bd92c9a6bbd0
-	) # v1.21.6
+	)
 endif()
 
 # liburing installs a file for pkg-config rather than a CMake package.
@@ -314,10 +300,8 @@ if(VITRIO_ENABLE_IO_URING AND VITRIO_USE_SYSTEM_LIBURING)
 	pkg_check_modules(liburing REQUIRED IMPORTED_TARGET liburing>=2.0)
 	add_library(liburing::liburing ALIAS PkgConfig::liburing)
 elseif(VITRIO_ENABLE_IO_URING)
-	include(vitrio_fetch_liburing)
-	vitrio_fetch_liburing(
-		COMMIT d41bf9220ec39277ff235379e9089d9e0fd6c2a5
-	) # liburing-2.15
+	include(vitrio_add_liburing)
+	vitrio_add_liburing(SOURCE_DIR ${PROJECT_SOURCE_DIR}/third_party/liburing)
 endif()
 
 # Highway installs a CMake package, hwy, with the target hwy::hwy. The build
@@ -326,10 +310,8 @@ endif()
 if(VITRIO_ENABLE_SIMD AND VITRIO_USE_SYSTEM_HIGHWAY)
 	find_package(hwy 1.2.0 REQUIRED CONFIG)
 elseif(VITRIO_ENABLE_SIMD)
-	include(vitrio_fetch_highway)
-	vitrio_fetch_highway(
-		COMMIT 2607d3b5b0113992fe84d3848859eae13b3b52c1
-	) # 1.4.0
+	include(vitrio_add_highway)
+	vitrio_add_highway(SOURCE_DIR ${PROJECT_SOURCE_DIR}/third_party/highway)
 endif()
 
 # nanobind ships its CMake package inside its Python package, so the

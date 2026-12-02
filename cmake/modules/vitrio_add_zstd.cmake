@@ -1,19 +1,18 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
-include(FetchContent)
+include(vitrio_add_dependency)
 
-# Fetches zstd at COMMIT, that of a release, and builds it with the project,
-# static, as zstd::zstd.
+# Builds the zstd in SOURCE_DIR with the project, static, as zstd::zstd.
 #
-#   vitrio_fetch_zstd(COMMIT <sha>)
+#   vitrio_add_zstd(SOURCE_DIR <dir>)
 #
 # zstd keeps its CMake build in build/cmake. Only the library is built, with
 # neither its programs, its tests nor its support of the formats of releases
 # before 0.8. It is single threaded: what calls it runs on threads of its own.
 # Whether its library states where its headers are differs between releases,
 # so that is stated here.
-function(vitrio_fetch_zstd)
-	cmake_parse_arguments(PARSE_ARGV 0 arg "" "COMMIT" "")
+function(vitrio_add_zstd)
+	cmake_parse_arguments(PARSE_ARGV 0 arg "" "SOURCE_DIR" "")
 
 	set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
 	set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -25,12 +24,12 @@ function(vitrio_fetch_zstd)
 	set(ZSTD_LEGACY_SUPPORT OFF)
 	set(ZSTD_MULTITHREAD_SUPPORT OFF)
 
-	FetchContent_Declare(
+	vitrio_add_dependency(
 		zstd
-		URL "https://github.com/facebook/zstd/archive/${arg_COMMIT}.tar.gz"
+		SOURCE_DIR "${arg_SOURCE_DIR}"
+		CHECK build/cmake/CMakeLists.txt
 		SOURCE_SUBDIR build/cmake
 	)
-	FetchContent_MakeAvailable(zstd)
 
 	add_library(vitrio-zstd INTERFACE)
 	target_link_libraries(vitrio-zstd INTERFACE libzstd_static)

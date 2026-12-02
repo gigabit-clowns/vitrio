@@ -1,8 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended",
-    "helpers:pinGitHubActionDigests"
+    "config:recommended"
   ],
   "timezone": "Europe/Madrid",
   "addLabels": [
@@ -11,104 +10,44 @@
   "minimumReleaseAge": "14 days",
   "internalChecksFilter": "strict",
   "ignorePresets": [":ignoreModulesAndTests"],
+  "constraints": {
+    "ghActionsLock": "v0.4.1"
+  },
+  "git-submodules": {
+    "description": "The sources of the dependencies, in third_party/",
+    "enabled": true
+  },
+  "packageRules": [
+    {
+      "description": "The dependencies' submodules, pinned to release tags read as versions, without waiting for a release date, which a tag does not carry. Tags of release candidates, of development snapshots and of the oldest zstd releases do not match",
+      "matchManagers": ["git-submodules"],
+      "versioning": "regex:^v?(?<major>\\d+)(\\.(?<minor>\\d+))?(\\.(?<patch>\\d+))?$",
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "liburing names its release tags liburing-<version>",
+      "matchManagers": ["git-submodules"],
+      "matchPackageNames": ["https://github.com/axboe/liburing.git"],
+      "versioning": "regex:^liburing-(?<major>\\d+)\\.(?<minor>\\d+)(\\.(?<patch>\\d+))?$"
+    },
+    {
+      "description": "Every Boost library at the same release, in one pull request",
+      "matchManagers": ["git-submodules"],
+      "matchPackageNames": ["/^https://github\\.com/boostorg//"],
+      "versioning": "regex:^boost-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+      "groupName": "Boost"
+    }
+  ],
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": ["**/CMakeLists.txt"],
-      "matchStrings": ["vitrio_fetch_boost\\(\\s*TAG (?<currentValue>\\S+)\\s+SHA256 (?<currentDigest>[0-9a-f]{64})"],
-      "depNameTemplate": "boost",
-      "packageNameTemplate": "boostorg/boost",
-      "datasourceTemplate": "github-release-attachments",
-      "versioningTemplate": "regex:^boost-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["**/CMakeLists.txt"],
-      "matchStrings": ["vitrio_fetch_spdlog\\(\\s*COMMIT (?<currentDigest>[0-9a-f]{40})\\s*\\) # (?<currentValue>\\S+)"],
-      "depNameTemplate": "spdlog",
-      "packageNameTemplate": "gabime/spdlog",
-      "datasourceTemplate": "github-tags"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["**/CMakeLists.txt"],
-      "matchStrings": ["vitrio_fetch_zlib\\(\\s*COMMIT (?<currentDigest>[0-9a-f]{40})\\s*\\) # (?<currentValue>\\S+)"],
-      "depNameTemplate": "zlib",
-      "packageNameTemplate": "madler/zlib",
-      "datasourceTemplate": "github-tags"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["**/CMakeLists.txt"],
-      "matchStrings": ["vitrio_fetch_tiff\\(\\s*COMMIT (?<currentDigest>[0-9a-f]{40})\\s*\\) # (?<currentValue>\\S+)"],
-      "depNameTemplate": "libtiff",
-      "packageNameTemplate": "libtiff/libtiff",
-      "datasourceTemplate": "gitlab-tags"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["**/CMakeLists.txt"],
-      "matchStrings": ["vitrio_fetch_liburing\\(\\s*COMMIT (?<currentDigest>[0-9a-f]{40})\\s*\\) # (?<currentValue>\\S+)"],
-      "depNameTemplate": "liburing",
-      "packageNameTemplate": "axboe/liburing",
-      "datasourceTemplate": "github-tags",
-      "versioningTemplate": "regex:^liburing-(?<major>\\d+)\\.(?<minor>\\d+)(\\.(?<patch>\\d+))?$"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["**/CMakeLists.txt"],
-      "matchStrings": ["vitrio_fetch_nlohmann_json\\(\\s*COMMIT (?<currentDigest>[0-9a-f]{40})\\s*\\) # (?<currentValue>\\S+)"],
-      "depNameTemplate": "nlohmann-json",
-      "packageNameTemplate": "nlohmann/json",
-      "datasourceTemplate": "github-tags"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["**/CMakeLists.txt"],
-      "matchStrings": ["vitrio_fetch_zstd\\(\\s*COMMIT (?<currentDigest>[0-9a-f]{40})\\s*\\) # (?<currentValue>\\S+)"],
-      "depNameTemplate": "zstd",
-      "packageNameTemplate": "facebook/zstd",
-      "datasourceTemplate": "github-tags"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["**/CMakeLists.txt"],
-      "matchStrings": ["vitrio_fetch_blosc\\([^)]*COMMIT (?<currentDigest>[0-9a-f]{40})\\s*\\) # (?<currentValue>\\S+)"],
-      "depNameTemplate": "c-blosc",
-      "packageNameTemplate": "Blosc/c-blosc",
-      "datasourceTemplate": "github-tags"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["**/CMakeLists.txt"],
-      "matchStrings": ["vitrio_fetch_highway\\(\\s*COMMIT (?<currentDigest>[0-9a-f]{40})\\s*\\) # (?<currentValue>\\S+)"],
-      "depNameTemplate": "highway",
-      "packageNameTemplate": "google/highway",
-      "datasourceTemplate": "github-tags"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["**/CMakeLists.txt"],
-      "matchStrings": ["vitrio_fetch_catch2\\(\\s*COMMIT (?<currentDigest>[0-9a-f]{40})\\s*\\) # (?<currentValue>\\S+)"],
-      "depNameTemplate": "catch2",
-      "packageNameTemplate": "catchorg/Catch2",
-      "datasourceTemplate": "github-tags"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["**/CMakeLists.txt"],
-      "matchStrings": ["vitrio_fetch_google_benchmark\\(\\s*COMMIT (?<currentDigest>[0-9a-f]{40})\\s*\\) # (?<currentValue>\\S+)"],
-      "depNameTemplate": "google-benchmark",
-      "packageNameTemplate": "google/benchmark",
-      "datasourceTemplate": "github-tags"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["**/CMakeLists.txt"],
-      "matchStrings": ["vitrio_fetch_trompeloeil\\(\\s*COMMIT (?<currentDigest>[0-9a-f]{40})\\s*\\) # (?<currentValue>\\S+)"],
-      "depNameTemplate": "trompeloeil",
-      "packageNameTemplate": "rollbear/trompeloeil",
-      "datasourceTemplate": "github-tags"
+      "description": "The gh-actions-lock extension Renovate regenerates actions.lock with",
+      "managerFilePatterns": ["renovate.json"],
+      "matchStrings": [
+        "\"ghActionsLock\": \"(?<currentValue>v[^\"]+)\""
+      ],
+      "depNameTemplate": "github/gh-actions-lock",
+      "datasourceTemplate": "github-releases"
     }
   ]
 }

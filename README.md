@@ -8,7 +8,7 @@
 # vitrio
 
 [![PyPI](https://img.shields.io/pypi/v/vitrio)](https://pypi.org/project/vitrio/)
-[![Build and test](https://github.com/gigabit-clowns/vitrio/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/gigabit-clowns/vitrio/actions/workflows/build-and-test.yml)
+[![CI](https://github.com/gigabit-clowns/vitrio/actions/workflows/ci.yml/badge.svg)](https://github.com/gigabit-clowns/vitrio/actions/workflows/ci.yml)
 [![Documentation](https://img.shields.io/badge/docs-gigabit--clowns.github.io%2Fvitrio-0b5cad)](https://gigabit-clowns.github.io/vitrio/)
 
 vitrio is an image I/O library for Cryo-Electron Microscopy (cryo-EM and
@@ -294,9 +294,12 @@ holds for them too.
 ## Building from source
 
 You need a C++14 compiler and CMake 3.24 or newer. The libraries vitrio
-depends on are downloaded and built with it.
+depends on are built with it, from their sources, which are git submodules:
 
 ```
+git clone https://github.com/gigabit-clowns/vitrio.git
+cd vitrio
+git submodule update --init --depth 1
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build
@@ -307,8 +310,7 @@ Add `-DVITRIO_BUILD_PYTHON=ON` to build the Python package too, or run
 `pip install .` to build and install it in one go.
 [docs/guides/building.md](https://github.com/gigabit-clowns/vitrio/blob/main/docs/guides/building.md)
 lists the dependencies and the build options. It also explains how to use
-the libraries installed on your system and how to build without network
-access.
+the libraries installed on your system instead.
 
 ## Citing vitrio
 

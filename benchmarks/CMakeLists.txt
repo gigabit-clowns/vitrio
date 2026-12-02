@@ -4,7 +4,7 @@
 # exists only while the benchmarks are built.
 cmake_dependent_option(
 	VITRIO_USE_SYSTEM_GOOGLE_BENCHMARK
-	"Find an installed Google Benchmark rather than fetching it"
+	"Find an installed Google Benchmark rather than building it"
 	OFF
 	"NOT VITRIO_USE_SYSTEM_DEPENDENCIES"
 	ON
@@ -15,10 +15,10 @@ cmake_dependent_option(
 if(VITRIO_USE_SYSTEM_GOOGLE_BENCHMARK)
 	find_package(benchmark 1.8 REQUIRED CONFIG)
 else()
-	include(vitrio_fetch_google_benchmark)
-	vitrio_fetch_google_benchmark(
-		COMMIT 192ef10025eb2c4cdd392bc502f0c852196baa48
-	) # v1.9.5
+	include(vitrio_add_google_benchmark)
+	vitrio_add_google_benchmark(
+		SOURCE_DIR ${PROJECT_SOURCE_DIR}/third_party/google_benchmark
+	)
 endif()
 
 add_subdirectory(cpp)

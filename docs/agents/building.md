@@ -8,8 +8,9 @@ cmake --build build
 ctest --test-dir build
 ```
 
-That fetches the dependencies and builds them with the project, which takes
-CMake 3.24. With it the presets do the same: `cmake --preset debug`,
+That builds the dependencies with the project, from the submodules of
+`third_party/`, which have to be checked out first (`git submodule update
+--init --depth 1`), and takes CMake 3.24. With it the presets do the same: `cmake --preset debug`,
 `cmake --build --preset debug`, `ctest --preset debug`. There are `release` and
 `sanitize` and `sanitize-thread` presets too. CMake 3.18 is the minimum for
 a build that finds its dependencies installed, and one CI job builds with
@@ -34,11 +35,12 @@ test of an example where what the example needs is not. A new example is listed
 in `examples/README.md` and, if it is C++, in `examples/cpp/CMakeLists.txt`.
 
 `pip install .` builds the same package through scikit-build-core, which
-configures this project as it is. The dependencies are fetched and built
-with it, as in any other build, so a compiler is all it takes. A plain
-`cmake --install` leaves the package out. It is the component
-`vitrio_python`, which goes into the directory Python looks for packages
-in, with the library beside the extension.
+configures this project as it is. The dependencies are built with it from
+`third_party/`, as in any other build, so a compiler is all it takes: the
+source distribution carries their sources, without their tests,
+documentation and examples. A plain `cmake --install` leaves the package
+out. It is the component `vitrio_python`, which goes into the directory
+Python looks for packages in, with the library beside the extension.
 
 The wheels are built by cibuildwheel from the source distribution, as pip
 builds it. The dependencies are built static, inside the library of vitrio,
