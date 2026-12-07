@@ -31,6 +31,28 @@ The rules every C++ source of the library follows.
   `file_image_reader_provider` and `caching_image_reader_provider` are
   `image_reader_provider`s, `tiff_image_reader` is an `image_reader` and
   `mock_executor` is the mock of `executor`. Its files are named as it is.
+  What goes in front is one short word for what only that class does, such
+  as `caching_`.
+- **Documentation comments.** A comment states the contract: what the class
+  or function does, its parameters, what it guarantees and how it fails. It
+  names no caller, no particular implementation and no class that does not
+  exist yet. Its brief is one plain sentence that starts with a verb or a
+  concrete noun; the body says only what the brief and the parameters do
+  not, and keeps the preconditions, what a value means at its edges and the
+  thread safety. An axis is named by its position, "the first axis", never
+  by how fast it varies, which the strides decide. A class that implements
+  an interface documents itself and its constructor, not the methods it
+  overrides: the comment of the interface is their contract, and what is
+  particular to the implementation goes in the comment of its class.
+- **Sequences and ownership.** A constructor or setter that stores a
+  sequence takes a `std::vector` by value and moves it in; a `span` is for a
+  sequence the function only reads, and a getter of a stored sequence
+  returns one. There are no C arrays: a fixed sequence is a `std::array`,
+  passed as `make_span(values)` or `values.data()`, a string literal and a
+  buffer handed to a C interface of the operating system excepted. An
+  owning pointer is made with `std::make_unique` or `std::make_shared`,
+  never with `new`, and an object every use shares is a function-local
+  static, destroyed at exit, never one leaked with `new`.
 - **ASCII.** A C++ source holds ASCII and nothing else, its comments
   included. MSVC reads a source in the code page of the system unless told
   otherwise, so a character beyond ASCII is another one there: in a comment
@@ -112,6 +134,8 @@ The rules every C++ source of the library follows.
 - **Assertions.** `VITRIO_ASSERT`, from `src/assert.hpp`, checks what the code
   relies on. What a caller of the public API may get wrong is reported with an
   exception instead.
+- **Errors and paths.** An error names its file where the code that raises
+  it holds the path. No handler catches an error to add one.
 - **Logging.** What can be reported in no other way is logged with the
   `VITRIO_LOG_*` macros of `src/logger.hpp`, which wrap spdlog and take its
   format strings. They write to a logger of the library's own, on the

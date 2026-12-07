@@ -42,4 +42,8 @@ Where the text a user reads lives, and how it is written.
   em-dashes, and no claim the measurements do not back. Say a thing once.
 - **Examples.** An example shows the calls a program of its kind should
   use. One that reads or writes many images does it in batches, and one
-  that waits for each batch says that a real loop would not.
+  that waits for each batch says that a real loop would not. A program
+  takes UNIX options, each with a short form and a long one, hyphenated:
+  `-o`, `--output`. Being compatible with RELION means reading and writing
+  its files, not taking its options, and alternatives that exclude each
+  other are the flags of one exclusive group, one of them the default.
