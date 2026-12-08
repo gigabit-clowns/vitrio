@@ -10,6 +10,9 @@ among the repository's own, that matches what it changes: `bug` for a fix,
 `enhancement` for something new, `documentation` when only documentation
 changes, and so on.
 
+The description of a pull request, like an issue, is written in paragraphs
+that the page wraps: no line is broken at 80 columns. A commit message is.
+
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on every pull request and every push to
@@ -72,7 +75,10 @@ themselves: the compiler (`CC`, `CXX`) and ccache as CMake's compiler launcher
 the parallelism and the ccache settings are the workflow's. The steps are
 then plain commands, written out in each job that runs them: no YAML anchors,
 which some tools do not read, and no local composite actions, whose remote
-actions `gh actions-lock` cannot lock.
+actions `gh actions-lock` cannot lock. A step uses what its tool offers, a
+flag, a standard CMake module or a setting of `pyproject.toml`, before a
+script written for it. A build runs four jobs at once: one with no limit
+stalls the macOS runner.
 
 MSVC builds through Ninja, which is what lets ccache cache it, with its debug
 information embedded in each object for the same reason;

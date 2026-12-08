@@ -35,6 +35,8 @@ Keys, providers and the roles of the file formats, detector events, ZARR and fil
   disagree on whether a file has a `z`. A header field is under one label
   only, the standard field where there is one and otherwise a label
   prefixed with the format, such as `mrc.labels`.
+- **MRC.** A file follows MRC2014 where it specifies. Where it is
+  ambiguous, a file is read and written as RELION, IMOD and mrcfile do.
 - **Metadata of MRC.** The distance between the samples along an axis of
   space is the size of the cell along it over the sampling of the cell
   along it, and `MX`, `MY` and `MZ` are that sampling along X, Y and Z,
