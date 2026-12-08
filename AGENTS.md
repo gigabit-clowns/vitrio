@@ -9,7 +9,9 @@ at `7bf00d69`.
 This file is a map. The rules themselves are in `docs/agents/`, one theme a
 file. Keep them true. When a change makes something in this file or in
 `docs/agents/` wrong or missing, such as a moved directory, a new convention,
-a dependency or a workflow, update it in the same commit that causes it.
+a dependency or a workflow, update it in the same commit that causes it. A
+rule goes in the doc whose "Read it before" matches it; only a rule that
+binds every change is listed under Always.
 
 ## Build and test
 
@@ -40,6 +42,9 @@ Add `-DVITRIO_BUILD_PYTHON=ON` for the Python package, and run its suite with
 - A public symbol is marked `VITRIO_API`; a header under `src/` is private.
 - Whoever opens a pull request assigns it to themselves and labels it
   ([CI](docs/agents/ci.md)).
+- The tree states the present only: no old name beside a new one, no shim
+  for an earlier release, no comment about what something used to be.
+  History is in the commit messages.
 
 ## Index
 
@@ -49,6 +54,7 @@ Add `-DVITRIO_BUILD_PYTHON=ON` for the Python package, and run its suite with
 | [building.md](docs/agents/building.md) | Building anything beyond the commands above: presets, the Python package, wheels, examples, benchmarks, the documentation |
 | [dependencies.md](docs/agents/dependencies.md) | Adding, bumping or finding a dependency, or touching `third_party/` or `cmake/modules/vitrio_add_*` |
 | [cpp-conventions.md](docs/agents/cpp-conventions.md) | Writing or reviewing any C++ of the library |
+| [design.md](docs/agents/design.md) | Proposing a class, an interface or a refactor |
 | [transfers.md](docs/agents/transfers.md) | Touching readers, writers, flushes, the scratch, executors or `file_transfer_pool` |
 | [formats.md](docs/agents/formats.md) | Touching `src/formats/`, providers, selectors, detector events, ZARR or gzip |
 | [tests.md](docs/agents/tests.md) | Writing a test that writes files, needs a mock or waits for a transfer |

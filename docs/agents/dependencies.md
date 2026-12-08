@@ -61,6 +61,16 @@ a project that embeds vitrio keeps control: the first declaration of a name
 wins, and `FETCHCONTENT_SOURCE_DIR_<NAME>` points one at other sources. A
 new dependency gets a toggle, a branch, a module and a submodule.
 
+No `CMakeLists.txt`, and no module one includes, calls a package manager,
+includes a dependency provider or downloads anything. Whoever builds may
+add such a step from outside: a toolchain file, or
+`CMAKE_PROJECT_TOP_LEVEL_INCLUDES`, on the command line or in a preset of
+their own.
+
+An established library provides a platform service, as Boost does the file
+system and the mapping of a file. Code written here does not replace one to
+shorten the list of dependencies.
+
 ## Updates
 
 Renovate moves each submodule to the newest release tag of its repository,
