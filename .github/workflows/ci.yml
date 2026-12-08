@@ -372,6 +372,7 @@ jobs:
           name: sdist
           path: dist/*.tar.gz
           if-no-files-found: error
+          retention-days: 1
 
   # The wheels of every platform one is shipped for, each built by
   # cibuildwheel from the source distribution, as pyproject.toml sets it up,
@@ -465,6 +466,7 @@ jobs:
           name: wheels-${{ matrix.platform }}
           path: wheelhouse/*.whl
           if-no-files-found: error
+          retention-days: 1
 
   # The two references, of the C++ headers by Doxygen and of the Python
   # package by Sphinx, from the docstrings of the package built here, side by
@@ -543,6 +545,7 @@ jobs:
           path: site
           include-hidden-files: true
           if-no-files-found: error
+          retention-days: 1
 
   # The one check the branch rules require. It runs whatever happened before
   # it, and fails unless every job it needs succeeded: a job that a failure

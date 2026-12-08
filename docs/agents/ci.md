@@ -54,7 +54,9 @@ wheels are for, not the runner it builds them on: `Linux aarch64, wheels`. A
 job whose result does not depend on a platform is named by its purpose alone:
 `Documentation`, `ABI report`. A build-and-test row names no purpose.
 Artifacts are named by content and platform, `wheels-linux-x86_64`, so the job
-that reads one does not repeat the runner image of the job that wrote it.
+that reads one does not repeat the runner image of the job that wrote it. Every
+artifact is kept one day: only jobs of the same run read them, the release
+included, which calls this workflow.
 
 A `run` step reads the runner's values from the environment (`$RUNNER_TEMP`);
 an action's `with`, which no shell expands, reads them from the context
