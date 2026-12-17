@@ -13,11 +13,14 @@ The rules of the binding, the Python package and `vitrio.data`.
   numpy, which `vitrio` does not, so `vitrio` imports it only when
   `vio.data` is first asked for. It parses no file of metadata: it takes the
   DataFrames, mappings and structured arrays the metadata was parsed into.
-  A batch is a dict of numpy arrays read into memory of its own, and only
-  `_frameworks.py` knows of PyTorch and JAX. A dataset and its sources
-  describe rows and hold nothing that reads them: each read is given the
-  image loader it goes through, a scratch included, and a read given none
-  goes through the one `_default_loader.py` shares across the process.
+  A batch is a dict of what its allocator made, numpy arrays by default,
+  read into memory of its own through `np.asarray` of each, which
+  `_dataset.py` alone checks is a writable buffer of the shape and type it
+  asked for. Only `_frameworks.py` knows of PyTorch and JAX. A dataset and
+  its sources describe rows and hold nothing that reads them: each read is
+  given the image loader it goes through, a scratch included, and a read
+  given none goes through the one `_default_loader.py` shares across the
+  process.
 - **File transfers in Python.** A provider assembled without a
   `FileTransferPool`, and a write given none, take the one
   `_default_transfers.py` shares across the process, whose conversions run on a thread pool of its own, apart from the

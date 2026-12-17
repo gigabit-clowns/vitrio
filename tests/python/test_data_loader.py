@@ -94,6 +94,30 @@ def test_reads_into_what_the_allocator_makes(__dataset):
 	list(vio.data.DataLoader(__dataset, 5, allocator=allocate))
 	assert (5, 4, 6) in shapes
 
+def test_hands_out_what_the_allocator_makes(__dataset):
+	torch = pytest.importorskip('torch')
+	made = []
+	def allocate(shape, dtype):
+		made.append(torch.empty(shape, dtype=torch.float32))
+		return made[-1] if dtype == np.float32 else np.empty(shape, dtype)
+	batch = next(iter(vio.data.DataLoader(__dataset, 2, allocator=allocate)))
+	assert batch['image'] is made[0]
+	assert torch.equal(
+		batch['image'], torch.from_numpy(__setup_array((5, 4, 6))[:2])
+	)
+
+def test_hands_tensors_over_what_the_allocator_makes(__dataset):
+	torch = pytest.importorskip('torch')
+	made = []
+	def allocate(shape, dtype):
+		made.append(torch.empty(shape, dtype=torch.float32))
+		return made[-1] if dtype == np.float32 else np.empty(shape, dtype)
+	loader = vio.data.DataLoader(
+		__dataset, 2, output='torch', allocator=allocate
+	)
+	batch = next(iter(loader))
+	assert batch['image'].data_ptr() == made[0].data_ptr()
+
 @pytest.mark.parametrize(
 	"arguments",
 	[

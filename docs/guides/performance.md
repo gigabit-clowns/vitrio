@@ -213,6 +213,10 @@ The defaults suit most programs. These are the settings worth knowing:
 - `output="torch"` with `device="cuda"` reads each batch into pinned memory
   and copies it to the GPU without blocking. With `output="jax"` the batch
   goes to a JAX device.
+- `allocator` makes the arrays a batch is read into. It may return any
+  object that exports a writable buffer, such as page-locked memory of a
+  library of your own, and the batch holds that object as it was made, ready
+  to hand back to the library.
 - `transform` runs on each batch after it has reached the device. Normalize
   and augment there, on the GPU, instead of on each image on the CPU.
 - `loader` takes a loader of your own, such as
