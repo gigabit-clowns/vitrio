@@ -96,7 +96,7 @@ jobs:
           arch: ${{ matrix.msvc }}
 
       - name: Set up the compiler cache
-        uses: hendrikmuhs/ccache-action@v1.2.25
+        uses: hendrikmuhs/ccache-action@v1.2.28
         with:
           key: ${{ matrix.os }}-${{ env.CXX }}-${{ github.job }}
           max-size: 1G
@@ -162,7 +162,7 @@ jobs:
           submodules: true
 
       - name: Set up the compiler cache
-        uses: hendrikmuhs/ccache-action@v1.2.25
+        uses: hendrikmuhs/ccache-action@v1.2.28
         with:
           key: ${{ matrix.os }}-${{ env.CXX }}-${{ matrix.preset }}
           save: ${{ env.SAVE_CACHES }}
@@ -213,7 +213,7 @@ jobs:
             libzstd-dev libhwy-dev
 
       - name: Set up the compiler cache
-        uses: hendrikmuhs/ccache-action@v1.2.25
+        uses: hendrikmuhs/ccache-action@v1.2.28
         with:
           key: ${{ matrix.os }}-${{ env.CXX }}-${{ github.job }}
           save: ${{ env.SAVE_CACHES }}
@@ -292,7 +292,7 @@ jobs:
             nlohmann-json3-dev libblosc-dev libzstd-dev libhwy-dev
 
       - name: Set up the compiler cache
-        uses: hendrikmuhs/ccache-action@v1.2.25
+        uses: hendrikmuhs/ccache-action@v1.2.28
         with:
           key: ${{ matrix.os }}-${{ env.CXX }}-${{ github.job }}
           save: ${{ env.SAVE_CACHES }}
@@ -425,7 +425,7 @@ jobs:
           arch: ${{ matrix.msvc }}
 
       - name: Set up the compiler cache
-        uses: hendrikmuhs/ccache-action@v1.2.25
+        uses: hendrikmuhs/ccache-action@v1.2.28
         with:
           key: ${{ matrix.os }}-${{ github.job }}
           max-size: 1G
@@ -494,7 +494,7 @@ jobs:
           sudo apt-get install --yes doxygen graphviz
 
       - name: Set up the compiler cache
-        uses: hendrikmuhs/ccache-action@v1.2.25
+        uses: hendrikmuhs/ccache-action@v1.2.28
         with:
           key: ubuntu-24.04-${{ env.CXX }}-${{ github.job }}
           save: ${{ env.SAVE_CACHES }}
