@@ -74,6 +74,39 @@ def test_reads_into_what_the_allocator_makes(__dataset):
 	assert ((2, 4, 6), np.dtype(np.float32)) in made
 	assert ((2,), np.dtype(np.int64)) in made
 
+def test_a_batch_holds_what_the_allocator_makes(__dataset):
+	made = []
+	def allocate(shape, dtype):
+		made.append(__Buffer(shape, dtype))
+		return made[-1]
+	batch = __dataset.read_async([2, 0], allocate).get()
+	assert [id(values) for values in batch.values()] == list(map(id, made))
+	assert np.array_equal(
+		batch['image'].array, __setup_array((3, 4, 6))[[2, 0]]
+	)
+	assert np.array_equal(batch['label'].array, [12, 10])
+	assert np.array_equal(batch['index'].array, [2, 0])
+
+@pytest.mark.parametrize(
+	"allocate",
+	[
+		pytest.param(
+			lambda shape, dtype: np.broadcast_to(np.empty((), dtype), shape),
+			id="read-only"
+		),
+		pytest.param(
+			lambda shape, dtype: np.empty((1, *shape), dtype), id="shape"
+		),
+		pytest.param(
+			lambda shape, dtype: np.empty(shape, np.uint8), id="type"
+		),
+		pytest.param(lambda shape, dtype: object(), id="no-buffer")
+	]
+)
+def test_refuses_what_is_no_writable_buffer_as_asked(__dataset, allocate):
+	with pytest.raises(ValueError):
+		__dataset.read_async([0, 1], allocate)
+
 def test_the_indices_go_under_the_name_asked_for(__written_stack):
 	dataset = vio.data.Dataset(
 		{'image': vio.data.ImageSource(__locations(__written_stack))},
@@ -228,6 +261,13 @@ def test_works_with_forked_worker_processes_of_torch(__written_stack):
 	)
 	images = torch.cat([batch['image'] for batch in loader])
 	assert torch.equal(images, torch.from_numpy(__setup_array((3, 4, 6))))
+
+class __Buffer:
+	def __init__(self, shape, dtype):
+		self.array = np.zeros(shape, dtype)
+
+	def __array__(self, dtype=None, copy=None):
+		return self.array
 
 def __overwrite(path):
 	vio.write_stack(np.zeros((3, 4, 6), dtype=np.float32), path)

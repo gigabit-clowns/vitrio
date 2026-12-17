@@ -15,7 +15,30 @@ from ._default_loader import resolve_loader
 from ._sources import ArraySource, Pending, Source, preload, wait_all
 from ._tables import check_lengths
 
-Allocator = Callable[[tuple[int, ...], np.dtype], np.ndarray]
+Allocator = Callable[[tuple[int, ...], np.dtype], Any]
+
+def writable_view(
+	made: Any,
+	shape: tuple[int, ...],
+	dtype: np.dtype
+) -> np.ndarray:
+	"""
+	View what an allocator made as the array a batch is read into.
+
+	Raises:
+		ValueError: If it is not a writable buffer of `shape` and `dtype`.
+	"""
+	view = np.asarray(made)
+	if view.shape != shape or view.dtype != dtype:
+		raise ValueError(
+			f"An allocator asked for {shape} values of {dtype} made "
+			f"{view.shape} values of {view.dtype}."
+		)
+	if not view.flags.writeable:
+		raise ValueError(
+			f"An allocator made {type(made).__name__}, which is not writable."
+		)
+	return view
 
 def _is_source(value: object) -> bool:
 	return hasattr(value, 'read_async') and hasattr(value, 'subset')
@@ -52,11 +75,11 @@ def normalize_rows(rows: Any, length: int) -> np.ndarray:
 	return np.where(rows < 0, rows + length, rows)
 
 class PendingBatch:
-	"""A batch under way. Its arrays are handed out once it is complete."""
+	"""A batch under way. Its values are handed out once it is complete."""
 
 	def __init__(
 		self,
-		values: dict[str, np.ndarray],
+		values: dict[str, Any],
 		pending: list[Pending]
 	) -> None:
 		self._values = values
@@ -67,13 +90,14 @@ class PendingBatch:
 		"""Whether every read of the batch is done."""
 		return all(read.is_ready for read in self._pending)
 
-	def get(self) -> dict[str, np.ndarray]:
+	def get(self) -> dict[str, Any]:
 		"""
 		Wait for the batch.
 
 		Returns:
-			dict[str, np.ndarray]: The value of each field for each row of
-			the batch, in the order its rows were asked for.
+			dict[str, Any]: The value of each field for each row of the
+			batch, in the order its rows were asked for, in what the
+			allocator made.
 
 		Raises:
 			Whatever a read of the batch raised. Every read is waited for
@@ -179,34 +203,47 @@ class Dataset:
 			rows: The rows, as integers, negative ones counting from the end,
 				or as a mask of a boolean for each row. A row may be asked
 				for more than once.
-			allocator: What makes the array of each field, given its shape
-				and its numpy type. Defaults to `numpy.empty`. An allocator
-				of pinned memory lets PyTorch copy the batch to a GPU
-				without staging it.
+			allocator: What makes the values of each field, given their
+				shape and their numpy type: any object that exports a
+				writable buffer of that shape and type, such as a numpy
+				array or a tensor of PyTorch. The batch is read through
+				`numpy.asarray` of it and holds it as it was made. Defaults
+				to `numpy.empty`. An allocator of pinned memory lets
+				PyTorch copy the batch to a GPU without staging it.
 			loader: Where reads of files are dispatched. Defaults to the
 				loader shared by the process.
 
 		Returns:
 			PendingBatch: The batch, once it is complete.
+
+		Raises:
+			ValueError: If the allocator makes anything but a writable
+				buffer of the shape and the type it was asked for.
 		"""
 		rows = normalize_rows(rows, self._length)
 		loader = resolve_loader(loader)
 		allocate = np.empty if allocator is None else allocator
-		values: dict[str, np.ndarray] = {}
+		values: dict[str, Any] = {}
+
+		def make(
+			name: str,
+			shape: tuple[int, ...],
+			dtype: np.dtype
+		) -> np.ndarray:
+			values[name] = allocate(shape, dtype)
+			return writable_view(values[name], shape, dtype)
+
 		pending: list[Pending] = []
 		for name, field in self._fields.items():
 			if _is_source(field):
-				out = allocate((len(rows), *field.shape), field.dtype)
+				out = make(name, (len(rows), *field.shape), field.dtype)
 				pending.extend(field.read_async(loader, rows, out))
 			else:
-				out = allocate((len(rows), *field.shape[1:]), field.dtype)
+				out = make(name, (len(rows), *field.shape[1:]), field.dtype)
 				np.take(field, rows, axis=0, out=out)
-			values[name] = out
 
 		if self._index is not None:
-			out = allocate((len(rows),), np.dtype(np.int64))
-			out[...] = rows
-			values[self._index] = out
+			make(self._index, (len(rows),), np.dtype(np.int64))[...] = rows
 		return PendingBatch(values, pending)
 
 	def __getitem__(self, key: Any) -> dict[str, Any]:

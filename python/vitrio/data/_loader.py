@@ -33,8 +33,9 @@ class DataLoader:
 
 	A batch is a dict with an array for each field of the dataset, the
 	first axis of each running along the rows of the batch. It is handed
-	out as numpy arrays, as tensors of PyTorch or as arrays of JAX. A field
-	that does not hold numbers stays a numpy array.
+	out as the allocator made it, numpy arrays by default, as tensors of
+	PyTorch or as arrays of JAX. A field that does not hold numbers stays
+	as it was made.
 
 	JAX compiles a function again for every shape it is given, so a last
 	batch with fewer rows costs a compilation. `drop_last` leaves it out,
@@ -58,7 +59,7 @@ class DataLoader:
 		pad_last: bool = False,
 		seed: int | None = None,
 		prefetch: int = 4,
-		output: str | Callable[[dict[str, np.ndarray]], Any] = 'numpy',
+		output: str | Callable[[dict[str, Any]], Any] = 'numpy',
 		device: Any = None,
 		sharding: Any = None,
 		pin_memory: bool | None = None,
@@ -88,7 +89,8 @@ class DataLoader:
 				of the loader's own.
 			prefetch: How many batches to have under way at once.
 			output: What to hand the batches out as: `'numpy'`, `'torch'`,
-				`'jax'`, or a callable given each batch as numpy arrays.
+				`'jax'`, or a callable given each batch as the allocator
+				made it.
 			device: Where to copy the batches to: a device of PyTorch for
 				`'torch'`, or of JAX for `'jax'`. Defaults to leaving them
 				in host memory for PyTorch, and to the default device of
@@ -99,7 +101,9 @@ class DataLoader:
 			pin_memory: Whether to read into pinned memory, for `'torch'`
 				only. Defaults to doing so when `device` is a GPU of CUDA.
 			allocator: What makes the arrays of a batch, as
-				`Dataset.read_async` takes it. Defaults to `numpy.empty`.
+				`Dataset.read_async` takes it: any object that exports a
+				writable buffer, handed out as it was made with
+				`output='numpy'`. Defaults to `numpy.empty`.
 			transform: What to do with each batch once it is handed out
 				as `output` says, such as normalizing it on the GPU.
 			valid: The name of the field `pad_last` adds.
@@ -183,7 +187,7 @@ class DataLoader:
 			rows = np.resize(rows, self.batch_size)
 		return self.dataset.read_async(rows, allocator, self.loader), valid
 
-	def _hand_out(self, batch: dict[str, np.ndarray], pinned: bool) -> Any:
+	def _hand_out(self, batch: dict[str, Any], pinned: bool) -> Any:
 		if callable(self.output):
 			result = self.output(batch)
 		elif self.output == 'torch':
